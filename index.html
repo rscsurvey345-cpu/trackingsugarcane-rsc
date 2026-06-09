@@ -161,7 +161,7 @@
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 space-y-4">
                     <div class="flex justify-between items-center border-b border-slate-100 pb-3">
                         <h3 class="text-md sm:text-lg font-bold text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-chart-pie text-emerald-600"></i> สัดส่วนข้อมูลทั้งหมด (กราฟวงกลม)
+                            <i class="fa-solid fa-chart-pie text-emerald-600"></i> สัดส่วนข้อมูลทั้งหมด
                         </h3>
                         <!-- Segment Selector -->
                         <div class="inline-flex rounded-lg border border-slate-200 p-1 bg-slate-50">
@@ -178,7 +178,7 @@
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 space-y-4">
                     <div class="flex justify-between items-center border-b border-slate-100 pb-3">
                         <h3 class="text-md sm:text-lg font-bold text-slate-800 flex items-center gap-2">
-                            <i class="fa-solid fa-chart-line text-emerald-600"></i> กราฟเปรียบเทียบข้อมูล 3 อย่าง
+                            <i class="fa-solid fa-chart-line text-emerald-600"></i> เปรียบเทียบข้อมูล
                         </h3>
                         <div class="inline-flex rounded-lg border border-slate-200 p-1 bg-slate-50">
                             <button onclick="toggleBarMetric('plots')" id="btn-bar-plots" class="px-3 py-1 rounded-md text-xs font-semibold bg-white shadow-sm text-slate-700">แปลง</button>
@@ -187,6 +187,99 @@
                     </div>
                     <div class="h-80 flex items-center justify-center">
                         <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= NEW FEATURE: EMPLOYEE SUMMARY ================= -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <h3 class="text-md sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-user-gear text-emerald-600"></i> สรุปข้อมูลรายพนักงาน
+                        </h3>
+                        <p class="text-xs text-slate-400">ค้นหารายละเอียดและผลรวมการตรวจเช็ครายบุคคล</p>
+                    </div>
+                    <div class="w-full sm:w-64">
+                        <div class="relative">
+                            <select id="employeeSummarySelect" onchange="updateEmployeeSummary()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 appearance-none">
+                                <option value="" disabled selected>-- โหลดข้อมูลพนักงาน --</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400">
+                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Visual Output Container -->
+                <div id="emp-summary-placeholder" class="py-12 text-center text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+                    <i class="fa-solid fa-id-card-clip text-4xl mb-3 text-slate-300"></i>
+                    <p class="text-sm font-medium">กรุณาเลือกรหัสพนักงานเพื่อดูรายละเอียดสรุปผลการตรวจแปลง</p>
+                </div>
+
+                <div id="emp-summary-details" class="hidden space-y-4">
+                    <!-- Employee Details Card Header -->
+                    <div class="flex flex-wrap items-center gap-3 bg-emerald-50/40 px-4 py-3 rounded-xl border border-emerald-100/50">
+                        <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">แผนก</span>
+                        <p class="text-sm font-bold text-slate-700" id="emp-sum-dept">-</p>
+                    </div>
+
+                    <!-- Individual Grid Results -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Cane -->
+                        <div class="bg-gradient-to-br from-emerald-50/30 to-emerald-100/10 p-5 rounded-2xl border border-emerald-100/40">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-2.5 h-2.5 rounded-full bg-summer-green"></span>
+                                <h4 class="text-sm font-bold text-slate-700">อ้อยทั้งหมด</h4>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-50">
+                                    <p class="text-2xl font-black text-emerald-700" id="emp-sum-cane-plots">0</p>
+                                    <p class="text-[11px] text-slate-400 font-medium">แปลง</p>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-50">
+                                    <p class="text-2xl font-black text-emerald-700" id="emp-sum-cane-rai">0.00</p>
+                                    <p class="text-[11px] text-slate-400 font-medium">ไร่</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Other Crops -->
+                        <div class="bg-gradient-to-br from-purple-50/30 to-purple-100/10 p-5 rounded-2xl border border-purple-100/40">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-2.5 h-2.5 rounded-full bg-summer-purple"></span>
+                                <h4 class="text-sm font-bold text-slate-700">พืชอื่นทั้งหมด</h4>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-50">
+                                    <p class="text-2xl font-black text-purple-700" id="emp-sum-other-plots">0</p>
+                                    <p class="text-[11px] text-slate-400 font-medium">แปลง</p>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-50">
+                                    <p class="text-2xl font-black text-purple-700" id="emp-sum-other-rai">0.00</p>
+                                    <p class="text-[11px] text-slate-400 font-medium">ไร่</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Unchecked -->
+                        <div class="bg-gradient-to-br from-red-50/30 to-red-100/10 p-5 rounded-2xl border border-red-100/40">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-2.5 h-2.5 rounded-full bg-summer-lightred"></span>
+                                <h4 class="text-sm font-bold text-slate-700">ยังไม่ได้ตรวจทั้งหมด</h4>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-50">
+                                    <p class="text-2xl font-black text-red-600" id="emp-sum-unch-plots">0</p>
+                                    <p class="text-[11px] text-slate-400 font-medium">แปลง</p>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-50">
+                                    <p class="text-2xl font-black text-red-600" id="emp-sum-unch-rai">0.00</p>
+                                    <p class="text-[11px] text-slate-400 font-medium">ไร่</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -454,6 +547,87 @@
             fetchData();
         };
 
+        // Populate Employee dropdown in the summary section
+        function populateEmployeeSummaryDropdown() {
+            const summarySelect = document.getElementById('employeeSummarySelect');
+            const allEmpIds = [];
+            
+            // Extract all unique employee IDs from EMP_MAP
+            Object.values(EMP_MAP).forEach(list => {
+                list.forEach(id => {
+                    if (!allEmpIds.includes(id)) {
+                        allEmpIds.push(id);
+                    }
+                });
+            });
+            
+            // Sort employee IDs numerically
+            allEmpIds.sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
+            
+            // Backup old selection if any
+            const prevSelection = summarySelect.value;
+            
+            summarySelect.innerHTML = '<option value="" disabled selected>-- เลือกรหัสพนักงาน --</option>';
+            allEmpIds.forEach(id => {
+                const opt = document.createElement('option');
+                opt.value = id;
+                opt.textContent = id;
+                summarySelect.appendChild(opt);
+            });
+            
+            // Restore selection if valid
+            if (prevSelection && allEmpIds.includes(prevSelection)) {
+                summarySelect.value = prevSelection;
+                updateEmployeeSummary();
+            }
+        }
+
+        // Display summary of a specific employee dynamically on Dashboard
+        function updateEmployeeSummary() {
+            const empId = document.getElementById('employeeSummarySelect').value;
+            const detailContainer = document.getElementById('emp-summary-details');
+            const placeholder = document.getElementById('emp-summary-placeholder');
+            
+            if (!empId) {
+                detailContainer.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                return;
+            }
+            
+            // Find active record in masterData
+            const record = masterData.find(r => r["รหัสพนักงาน"].toString() === empId.toString());
+            
+            const canePlots = record ? parseInt(record["อ้อย (แปลง)"]) || 0 : 0;
+            const caneRai = record ? parseFloat(record["อ้อย (ไร่)"]) || 0 : 0;
+            const otherPlots = record ? parseInt(record["พืชอื่น (แปลง)"]) || 0 : 0;
+            const otherRai = record ? parseFloat(record["พืชอื่น (ไร่)"]) || 0 : 0;
+            const unchPlots = record ? parseInt(record["ยังไม่ได้ตรวจ (แปลง)"]) || 0 : 0;
+            const unchRai = record ? parseFloat(record["ยังไม่ได้ตรวจ (ไร่)"]) || 0 : 0;
+            
+            // Resolve department mapping from EMP_MAP if data does not explicitly contain it
+            let empDept = record ? record["แผนก"] : "-";
+            if (empDept === "-") {
+                for (const [key, list] of Object.entries(EMP_MAP)) {
+                    if (list.includes(empId)) {
+                        empDept = key;
+                        break;
+                    }
+                }
+            }
+            
+            // Set values to DOM elements (Plots displayed as whole number, Rai with 2 decimal places)
+            document.getElementById('emp-sum-dept').textContent = empDept;
+            document.getElementById('emp-sum-cane-plots').textContent = canePlots.toLocaleString('th-TH');
+            document.getElementById('emp-sum-cane-rai').textContent = caneRai.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('emp-sum-other-plots').textContent = otherPlots.toLocaleString('th-TH');
+            document.getElementById('emp-sum-other-rai').textContent = otherRai.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('emp-sum-unch-plots').textContent = unchPlots.toLocaleString('th-TH');
+            document.getElementById('emp-sum-unch-rai').textContent = unchRai.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            
+            placeholder.classList.add('hidden');
+            detailContainer.classList.remove('hidden');
+        }
+
         // Handle Department dropdown changed
         function handleDeptChange() {
             const dept = document.getElementById('deptSelect').value;
@@ -537,6 +711,10 @@
                 const res = await callScriptJsonp({ action: 'read' });
                 if (res && res.status === 'success') {
                     masterData = res.data;
+                    
+                    // Setup dropdown of employees on Dashboard
+                    populateEmployeeSummaryDropdown();
+                    
                     updateDashboardUI();
                     renderTableUI();
                 } else {
@@ -576,6 +754,9 @@
             document.getElementById('kpi-unchecked-plots').textContent = totalUncheckedPlots.toLocaleString('th-TH');
             document.getElementById('kpi-unchecked-rai').textContent = totalUncheckedRai.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+            // Refresh individual selection status if active
+            updateEmployeeSummary();
+
             // Re-render graphs
             renderCharts();
         }
@@ -588,6 +769,7 @@
             renderPieChart();
         }
 
+        // Toggle Bar Chart Metrics
         function toggleBarMetric(metric) {
             activeBarMetric = metric;
             document.getElementById('btn-bar-plots').className = metric === 'plots' ? "px-3 py-1 rounded-md text-xs font-semibold bg-white shadow-sm text-slate-700" : "px-3 py-1 rounded-md text-xs font-semibold text-slate-500 hover:text-slate-700";
@@ -660,6 +842,7 @@
             });
         }
 
+        // Render Bar Chart
         function renderBarChart() {
             const ctx = document.getElementById('barChart').getContext('2d');
             if (barChartInstance) barChartInstance.destroy();
